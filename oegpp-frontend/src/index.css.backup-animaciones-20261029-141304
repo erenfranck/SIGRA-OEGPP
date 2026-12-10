@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --color-marino-950: #0f1a24;
+  --color-marino-900: #16232f;
+  --color-marino-800: #1e3040;
+  --color-marino-700: #2a4357;
+  --color-esmeralda-300: #7ee8ae;
+  --color-esmeralda-400: #3ddc84;
+  --color-esmeralda-500: #1fc76a;
+  --color-esmeralda-600: #14a85a;
+  --color-esmeralda-700: #0f8449;
+  --color-fondo: #f3f6f8;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: #1c2833;
+  font-family: var(--font-sans);
+}
+/* OEGPP · rediseño Stitch fase 1. Variables compartidas para ambos temas. */
+:root { color-scheme: light; --ui-bg:#f3f6f7; --ui-panel:#fff; --ui-text:#15202a; --ui-muted:#728092; --ui-border:#e8edf0; --ui-sidebar:#fff; --ui-hover:#f1f7f4; --ui-shadow:0 12px 36px rgba(17,35,43,.045); }
+:root[data-theme="dark"] { color-scheme: dark; --ui-bg:#0b1519; --ui-panel:#152227; --ui-text:#eaf2f3; --ui-muted:#a2b0b8; --ui-border:#293b40; --ui-sidebar:#111d22; --ui-hover:#21332f; --ui-shadow:0 12px 38px rgba(0,0,0,.17); }
+body { background:var(--ui-bg); color:var(--ui-text); transition:background .24s,color .24s; }
+.oegpp-shell { display:flex; min-height:100vh; padding:20px; gap:18px; background:var(--ui-bg); color:var(--ui-text); }
+.oegpp-sidebar { display:flex; flex-direction:column; width:235px; flex-shrink:0; padding:22px 14px; border-radius:24px; background:var(--ui-sidebar); border:1px solid var(--ui-border); box-shadow:var(--ui-shadow); }
+.oegpp-brand { display:flex; align-items:center; gap:10px; padding:4px 10px 28px; }
+.oegpp-brand strong,.oegpp-brand small,.oegpp-user strong,.oegpp-user small { display:block; }
+.oegpp-brand strong { font-size:15px; letter-spacing:-.4px; }
+.oegpp-brand small { color:var(--ui-muted); font-size:10px; }
+.oegpp-nav { display:grid; gap:5px; }
+.oegpp-nav-link { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:12px; color:var(--ui-text); font-size:13px; font-weight:550; transition:background .2s, transform .2s, color .2s; }
+.oegpp-nav-link:hover { background:var(--ui-hover); transform:translateX(2px); }
+.oegpp-nav-link.is-active { background:#059669; color:white; box-shadow:0 5px 15px #05966928; }
+.oegpp-nav-icon { width:18px; text-align:center; font-size:17px; }
+.oegpp-sidebar-bottom { margin-top:auto; padding:20px 8px 0; display:grid; gap:10px; }
+.oegpp-eyebrow { font-size:10px; letter-spacing:.1em; color:var(--ui-muted); font-weight:700; }
+.oegpp-sidebar-bottom > button:not(.oegpp-signout) { text-align:left; padding:8px 10px; border-radius:9px; font-size:12px; background:var(--ui-hover); }
+.oegpp-user { display:flex; gap:10px; align-items:center; border-top:1px solid var(--ui-border); padding-top:15px; margin-top:10px; }
+.oegpp-avatar,.oegpp-top-avatar { background:#0eaa78; color:white; display:grid; place-items:center; border-radius:50%; width:35px; height:35px; font-size:12px; font-weight:800; }
+.oegpp-user strong { font-size:12px; }.oegpp-user small { font-size:11px; color:var(--ui-muted); }
+.oegpp-signout { text-align:left; color:var(--ui-muted); font-size:12px; padding:6px; }
+.oegpp-workspace { flex:1; min-width:0; }.oegpp-topbar { display:flex; justify-content:flex-end; align-items:center; gap:13px; min-height:56px; margin-bottom:16px; }
+.oegpp-search { position:relative; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:13px; display:flex; align-items:center; gap:8px; padding:0 12px; width:min(360px,40vw); height:42px; }
+.oegpp-search input { width:100%; min-width:0; outline:0; background:transparent; color:var(--ui-text); font-size:12px; }
+.oegpp-search-results,.oegpp-notifications { position:absolute; top:calc(100% + 8px); right:0; z-index:20; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:12px; box-shadow:var(--ui-shadow); min-width:220px; padding:12px; }
+.oegpp-search-results button { display:block; width:100%; text-align:left; padding:8px; border-radius:7px; font-size:12px; }.oegpp-search-results button:hover { background:var(--ui-hover); }
+.oegpp-notification-wrap { position:relative; }.oegpp-notifications p { color:var(--ui-muted); font-size:12px; margin-top:8px; }
+.oegpp-primary { background:#059669; color:#fff; border-radius:12px; padding:12px 18px; font-weight:700; font-size:12px; transition:transform .2s,background .2s; white-space:nowrap; }.oegpp-primary:hover { background:#047857; transform:translateY(-2px); }
+.oegpp-icon-button { background:var(--ui-panel); border:1px solid var(--ui-border); width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-size:18px; transition:transform .2s; }.oegpp-icon-button:hover { transform:scale(1.07); }.oegpp-menu-button { display:none; }
+.oegpp-main { min-width:0; }.oegpp-dashboard { display:grid; gap:16px; animation:oegpp-appear .4s ease both; }.oegpp-welcome { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 2px; }.oegpp-welcome h1 { font-size:clamp(22px,2.2vw,30px); font-weight:800; letter-spacing:-.8px; }.oegpp-welcome h1 span { color:#059669; }.oegpp-welcome p { color:var(--ui-muted); font-size:12px; }.oegpp-server { font-size:11px; background:var(--ui-panel); padding:8px 12px; border-radius:20px; white-space:nowrap; }.oegpp-server.conectado { color:#059669; }.oegpp-server.sin-conexion { color:#e87937; }
+.oegpp-dashboard-top { display:grid; grid-template-columns:1.45fr 1.15fr 1fr; gap:15px; }.oegpp-dashboard-middle { display:grid; grid-template-columns:1fr 1.2fr 1.1fr; gap:15px; }.oegpp-dashboard-bottom { display:grid; grid-template-columns:1.5fr 1fr; gap:15px; }
+.oegpp-card { background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:18px; padding:19px; box-shadow:var(--ui-shadow); min-width:0; transition:background .25s,transform .2s,box-shadow .2s; }.oegpp-card:hover { box-shadow:0 14px 35px #00000010; }.oegpp-card-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:17px; }.oegpp-card-heading h2 { font-size:14px; font-weight:800; letter-spacing:-.2px; }.oegpp-card-heading > span { font-size:10px; color:var(--ui-muted); }.oegpp-summary { background:linear-gradient(130deg,#111f21,#091719); color:#fff; border-color:#23383a; }.oegpp-summary .oegpp-card-heading > span { color:#b6c6c6; }.oegpp-metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }.oegpp-metric { display:grid; gap:8px; min-width:0; }.oegpp-metric strong { font-size:clamp(22px,2.3vw,32px); font-weight:800; letter-spacing:-1px; }.oegpp-metric small { color:#bdcece; font-size:10px; }.oegpp-metric-icon,.oegpp-workflow-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:10px; font-size:18px; }.verde { background:#d9f9e9; color:#059669; }.azul { background:#e1eeff; color:#2563eb; }.morado { background:#f0e4ff; color:#9333ea; }.ambar { background:#fff0d7; color:#d97706; }.oegpp-summary .verde { background:#104b3c; color:#5af0ae; }.oegpp-summary .azul { background:#163d68; color:#76b4ff; }.oegpp-summary .morado { background:#45305c; color:#d1a4ff; }.oegpp-summary-foot { color:#9bb3b0; font-size:10px; margin-top:21px; }
+.oegpp-chart { width:100%; max-height:190px; color:var(--ui-text); }.oegpp-chart-controls { display:flex; gap:12px; flex-wrap:wrap; }.oegpp-chart-controls button { font-size:10px; color:var(--ui-muted); opacity:.55; }.oegpp-chart-controls button.selected { color:#059669; opacity:1; }.oegpp-chart-controls button.blue { color:#2563eb; }.oegpp-chart-line { stroke-dasharray:1000; stroke-dashoffset:1000; animation:oegpp-draw 1.6s ease forwards; }.oegpp-demo-note { font-size:10px; color:var(--ui-muted); margin-top:10px; }
+.oegpp-donut-area { display:flex; align-items:center; gap:17px; justify-content:center; padding:12px 0; }.oegpp-donut { width:128px; height:128px; flex-shrink:0; border-radius:50%; background:conic-gradient(#059669 0 35%,#2563eb 35% 65%,#9333ea 65% 85%,#f59e0b 85% 100%); display:grid; place-items:center; }.oegpp-donut > div { width:94px; height:94px; background:var(--ui-panel); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; }.oegpp-donut strong { font-size:25px; }.oegpp-donut small { font-size:10px; color:var(--ui-muted); }.oegpp-legend { display:grid; gap:10px; font-size:11px; flex:1; }.oegpp-legend span { display:flex; justify-content:space-between; gap:8px; }.oegpp-legend span:nth-child(1) { color:#059669; }.oegpp-legend span:nth-child(2) { color:#2563eb; }.oegpp-legend span:nth-child(3) { color:#9333ea; }.oegpp-legend span:nth-child(4) { color:#d97706; }
+.oegpp-pill { background:#def8e9; color:#059669 !important; border-radius:15px; padding:4px 9px; }.oegpp-task-list { display:grid; gap:11px; }.oegpp-task { display:flex; gap:10px; align-items:center; font-size:12px; cursor:pointer; }.oegpp-task input { accent-color:#059669; width:16px; height:16px; }.oegpp-workflow { display:grid; grid-template-columns:1fr 1fr; gap:10px; }.oegpp-workflow-card { border:1px solid var(--ui-border); border-radius:13px; padding:13px; display:grid; gap:9px; }.oegpp-workflow-card strong { font-size:12px; }.oegpp-workflow-card p { color:var(--ui-muted); font-size:11px; }.oegpp-workflow-card a { font-size:11px; color:#059669; font-weight:700; }.oegpp-quick-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }.oegpp-quick { display:grid; gap:13px; padding:15px; border-radius:13px; transition:transform .2s; }.oegpp-quick:hover { transform:translateY(-3px); }.oegpp-quick strong { color:#15202a; font-size:12px; }.oegpp-quick > span:first-child { font-size:22px; }.oegpp-quick > span:last-child { justify-self:end; }.oegpp-module-list { display:grid; grid-template-columns:1fr 1fr; gap:9px; }.oegpp-module-list a { display:flex; gap:10px; align-items:center; border:1px solid var(--ui-border); padding:10px; border-radius:12px; }.oegpp-module-list a strong { flex:1; font-size:11px; }.oegpp-session-details { display:grid; gap:12px; }.oegpp-session-details div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--ui-border); padding-bottom:10px; }.oegpp-session-details small { color:var(--ui-muted); }.oegpp-session-details strong { font-size:12px; }
+@keyframes oegpp-appear { from {opacity:0; transform:translateY(8px)} to {opacity:1; transform:translateY(0)} }@keyframes oegpp-draw {to{stroke-dashoffset:0}}
+@media (max-width:1250px) {.oegpp-dashboard-top {grid-template-columns:1fr 1fr}.oegpp-dashboard-top > :last-child {grid-column:1/-1}.oegpp-dashboard-middle {grid-template-columns:1fr 1fr}.oegpp-dashboard-middle > :last-child {grid-column:1/-1}}
+@media (max-width:850px) {.oegpp-shell {padding:10px}.oegpp-sidebar {position:fixed; z-index:35; left:0; top:0; bottom:0; transform:translateX(-105%); transition:transform .25s; border-radius:0; overflow:auto}.oegpp-sidebar.is-open {transform:translateX(0)}.oegpp-overlay {position:fixed; inset:0; background:#0008; z-index:30}.oegpp-menu-button {display:grid}.oegpp-topbar {justify-content:flex-start}.oegpp-search {margin-left:auto}.oegpp-workspace {width:100%}}
+@media (max-width:650px) {.oegpp-dashboard-top,.oegpp-dashboard-middle,.oegpp-dashboard-bottom {grid-template-columns:1fr}.oegpp-dashboard-top > :last-child,.oegpp-dashboard-middle > :last-child {grid-column:auto}.oegpp-topbar {gap:7px}.oegpp-topbar .oegpp-primary {display:none}.oegpp-search {width:auto; flex:1}.oegpp-top-avatar {display:none}.oegpp-welcome {align-items:flex-start; flex-direction:column}.oegpp-metrics {grid-template-columns:repeat(2,1fr)}.oegpp-donut-area {flex-wrap:wrap}.oegpp-module-list {grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important}}
+
+/* OEGPP-DARK-FIX-INICIO */
+
+/* Correccion de contraste en modo oscuro */
+:root[data-theme="dark"] .text-slate-900 {
+    color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .text-slate-600 {
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .text-slate-500 {
+    color: #94a3b8;
+}
+
+/* Tarjetas y tablas */
+:root[data-theme="dark"] .bg-white {
+    background-color: var(--ui-panel);
+}
+
+:root[data-theme="dark"] .bg-slate-100 {
+    background-color: #26383e;
+}
+
+/* Bordes */
+:root[data-theme="dark"] .border-slate-100,
+:root[data-theme="dark"] .border-slate-200,
+:root[data-theme="dark"] .border-slate-300 {
+    border-color: var(--ui-border);
+}
+
+/* Formularios */
+:root[data-theme="dark"] input:not([type="checkbox"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+    background-color: #1c2d33;
+    color: #f1f5f9;
+    border-color: #40545c;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+    color: #a8b8c2;
+}
+
+:root[data-theme="dark"] select option {
+    background-color: #1c2d33;
+    color: #f1f5f9;
+}
+
+/* OEGPP-DARK-FIX-FIN */
+
+
+/* OEGPP-DARK-FIX-2-INICIO */
+
+/* Fondos claros que permanecen en tablas y tarjetas */
+:root[data-theme="dark"] .bg-slate-50,
+:root[data-theme="dark"] .bg-gray-50,
+:root[data-theme="dark"] .bg-gray-100,
+:root[data-theme="dark"] .bg-slate-200,
+:root[data-theme="dark"] .bg-gray-200 {
+    background-color: #26383e;
+}
+
+/* Textos en tablas y tarjetas */
+:root[data-theme="dark"] .text-gray-900,
+:root[data-theme="dark"] .text-gray-800,
+:root[data-theme="dark"] .text-slate-800,
+:root[data-theme="dark"] .text-slate-700 {
+    color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .text-gray-700,
+:root[data-theme="dark"] .text-gray-600,
+:root[data-theme="dark"] .text-gray-500 {
+    color: #cbd5e1;
+}
+
+/* Bordes adicionales */
+:root[data-theme="dark"] .border-gray-100,
+:root[data-theme="dark"] .border-gray-200,
+:root[data-theme="dark"] .border-gray-300 {
+    border-color: #40545c;
+}
+
+/* Encabezados de tablas */
+:root[data-theme="dark"] table thead {
+    background-color: #26383e;
+    color: #f1f5f9;
+}
+
+:root[data-theme="dark"] table thead th {
+    background-color: #26383e;
+    color: #f1f5f9;
+}
+
+/* Paneles informativos */
+:root[data-theme="dark"] .bg-blue-50,
+:root[data-theme="dark"] .bg-emerald-50,
+:root[data-theme="dark"] .bg-green-50 {
+    background-color: #20363b;
+}
+
+/* OEGPP-DARK-FIX-2-FIN */
+

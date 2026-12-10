@@ -1,0 +1,215 @@
+
+import { useState, type FormEvent } from 'react'
+import {
+  historialApi,
+  type HistorialResponse,
+} from '../api/historial'
+import { useAuth } from '../auth/AuthContext'
+
+export default function Historial() {
+  const { puede } = useAuth()
+
+  const [documento, setDocumento] = useState('')
+  const [resultados, setResultados] = useState<HistorialResponse[]>([])
+  const [buscando, setBuscando] = useState(false)
+  const [error, setError] = useState('')
+  const [consultado, setConsultado] = useState(false)
+
+  async function buscarHistorial(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+
+    if (!documento.trim()) {
+      setError('Ingresa un número de documento.')
+      return
+    }
+
+    setBuscando(true)
+    setError('')
+    setResultados([])
+    setConsultado(false)
+
+    try {
+      const respuesta = await historialApi.porDocumento(documento)
+      setResultados(respuesta)
+      setConsultado(true)
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'No se pudo consultar el historial académico'
+      )
+    } finally {
+      setBuscando(false)
+    }
+  }
+
+  if (!puede('CLIENTES_VER')) {
+    return <p>No tienes permiso para consultar historiales.</p>
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">
+          Historial Académico
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Consulta de matrículas, notas, certificados y diplomas de OEGPP.
+        </p>
+      </div>
+
+      <form
+        onSubmit={buscarHistorial}
+        className="flex flex-wrap gap-3 rounded-xl border bg-white p-5 shadow-sm"
+      >
+        <input
+          type="search"
+          placeholder="Ingrese DNI o número de documento"
+          value={documento}
+          onChange={e => setDocumento(e.target.value)}
+          className="min-w-64 flex-1 rounded-lg border border-slate-300 px-3 py-2"
+        />
+
+        <button
+          type="submit"
+          disabled={buscando}
+          className="rounded-lg bg-emerald-600 px-5 py-2 font-medium text-white disabled:opacity-50"
+        >
+          {buscando ? 'Buscando...' : 'Buscar historial'}
+        </button>
+      </form>
+
+      {error && (
+        <div role="alert" className="rounded-lg bg-red-50 p-4 text-red-700">
+          {error}
+        </div>
+      )}
+
+      {consultado && resultados.length === 0 && (
+        <p className="text-slate-500">
+          No se encontraron registros.
+        </p>
+      )}
+
+      {resultados.map(resultado => (
+        <div key={resultado.cliente.idCliente} className="space-y-5">
+          <section className="rounded-xl border bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-bold">
+              Información del cliente
+            </h2>
+
+            <div className="grid gap-3 text-sm md:grid-cols-2">
+              <p><strong>Nombre:</strong> {resultado.cliente.nombreCompleto}</p>
+              <p><strong>Documento:</strong> {resultado.cliente.numeroDocumento}</p>
+              <p><strong>Tipo:</strong> {resultado.cliente.tipoDocumento}</p>
+              <p><strong>Correo:</strong> {resultado.cliente.correo ?? 'No registrado'}</p>
+              <p><strong>Teléfono:</strong> {resultado.cliente.telefono ?? 'No registrado'}</p>
+              <p><strong>Estado:</strong> {resultado.cliente.estado}</p>
+            </div>
+          </section>
+
+          {resultado.matriculas.length === 0 && (
+            <p className="rounded-lg bg-slate-100 p-4 text-slate-600">
+              Este cliente no tiene matrículas registradas.
+            </p>
+          )}
+
+          {resultado.matriculas.map(matricula => (
+            <section
+              key={matricula.idMatricula}
+              className="rounded-xl border bg-white p-6 shadow-sm"
+            >
+              <div className="mb-4">
+                <h3 className="text-lg font-bold text-slate-900">
+                  {matricula.curso}
+                </h3>
+                <p className="text-sm text-slate-500">
+                  {matricula.codigoMatricula}
+                </p>
+              </div>
+
+              <div className="mb-5 grid gap-3 text-sm md:grid-cols-3">
+                <p><strong>Estado:</strong> {matricula.estado}</p>
+                <p><strong>Fecha:</strong> {matricula.fechaMatricula}</p>
+                <p><strong>Nota final:</strong> {matricula.notaFinal ?? 'Sin nota'}</p>
+              </div>
+
+              <h4 className="mb-3 font-semibold">Módulos y certificados</h4>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-100">
+                    <tr>
+                      <th className="p-3">Módulo</th>
+                      <th className="p-3">Estado</th>
+                      <th className="p-3">Nota</th>
+                      <th className="p-3">Certificado</th>
+                      <th className="p-3">Libro / Folio / Registro</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {[...matricula.modulos]
+                      .sort((a, b) => a.orden - b.orden)
+                      .map(modulo => (
+                        <tr
+                          key={modulo.idModulo}
+                          className="border-b border-slate-100"
+                        >
+                          <td className="p-3">{modulo.modulo}</td>
+                          <td className="p-3">{modulo.estado}</td>
+                          <td className="p-3">{modulo.nota ?? 'Sin nota'}</td>
+                          <td className="p-3">
+                            {modulo.certificado ? (
+                              <div>
+                                <p>{modulo.certificado.codigoCertificado}</p>
+                                <p className="text-xs text-slate-500">
+                                  {modulo.certificado.estado}
+                                </p>
+                              </div>
+                            ) : (
+                              'No registrado'
+                            )}
+                          </td>
+                          <td className="p-3">
+                            {modulo.certificado ? (
+                              <>
+                                <p>Libro: {modulo.certificado.libro ?? '—'}</p>
+                                <p>Folio: {modulo.certificado.folio ?? '—'}</p>
+                                <p>Registro: {modulo.certificado.numeroRegistro ?? '—'}</p>
+                              </>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="mt-5 rounded-lg bg-slate-50 p-4">
+                <h4 className="mb-2 font-semibold">Diploma del curso</h4>
+
+                {matricula.diploma ? (
+                  <div className="grid gap-2 text-sm md:grid-cols-2">
+                    <p><strong>Código:</strong> {matricula.diploma.codigoDiploma}</p>
+                    <p><strong>Estado:</strong> {matricula.diploma.estado}</p>
+                    <p><strong>Fecha de emisión:</strong> {matricula.diploma.fechaEmision ?? '—'}</p>
+                    <p><strong>Libro:</strong> {matricula.diploma.libro ?? '—'}</p>
+                    <p><strong>Folio:</strong> {matricula.diploma.folio ?? '—'}</p>
+                    <p><strong>N.º de registro:</strong> {matricula.diploma.numeroRegistro ?? '—'}</p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500">
+                    No existe un diploma registrado para esta matrícula.
+                  </p>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}

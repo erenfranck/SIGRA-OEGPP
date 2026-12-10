@@ -1,0 +1,157 @@
+﻿import { useCallback, useEffect, useState } from 'react'
+import { ApiError } from '../api/client'
+import { listarRoles, listarUsuarios } from '../api/usuarios'
+import type { Rol, Usuario } from '../api/usuarios'
+import { useAuth } from '../auth/AuthContext'
+
+export default function Usuarios() {
+  const { puede } = useAuth()
+  const [usuarios, setUsuarios] = useState<Usuario[]>([])
+  const [roles, setRoles] = useState<Rol[]>([])
+  const [buscar, setBuscar] = useState('')
+  const [estado, setEstado] = useState('')
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
+
+  const cargar = useCallback(async () => {
+    setCargando(true)
+    setError('')
+
+    try {
+      const [listaUsuarios, listaRoles] = await Promise.all([
+        listarUsuarios(buscar, estado),
+        listarRoles(),
+      ])
+
+      setUsuarios(listaUsuarios)
+      setRoles(listaRoles)
+    } catch (e) {
+      setError(
+        e instanceof ApiError || e instanceof Error
+          ? e.message
+          : 'No se pudieron cargar los colaboradores.'
+      )
+    } finally {
+      setCargando(false)
+    }
+  }, [buscar, estado])
+
+  useEffect(() => {
+    void cargar()
+  }, [cargar])
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Administración de colaboradores
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Consulta las cuentas y los roles del personal de OEGPP.
+          </p>
+        </div>
+
+        {puede('USUARIOS_CREAR') && (
+          <span className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">
+            Registro de colaboradores: siguiente etapa
+          </span>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-5 flex flex-wrap gap-3">
+          <input
+            type="search"
+            value={buscar}
+            onChange={(e) => setBuscar(e.target.value)}
+            placeholder="Buscar colaborador..."
+            aria-label="Buscar colaborador"
+            className="min-w-56 flex-1 rounded-lg border border-slate-300 px-4 py-2 outline-none focus:border-emerald-500"
+          />
+
+          <select
+            value={estado}
+            onChange={(e) => setEstado(e.target.value)}
+            aria-label="Filtrar por estado"
+            className="rounded-lg border border-slate-300 px-4 py-2"
+          >
+            <option value="">Todos los estados</option>
+            <option value="ACTIVO">Activos</option>
+            <option value="INACTIVO">Inactivos</option>
+          </select>
+
+          <button
+            type="button"
+            onClick={() => void cargar()}
+            disabled={cargando}
+            className="rounded-lg bg-slate-800 px-4 py-2 text-white disabled:opacity-50"
+          >
+            Actualizar
+          </button>
+        </div>
+
+        {error && (
+          <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b bg-slate-50 text-slate-700">
+              <tr>
+                <th className="px-4 py-3">Colaborador</th>
+                <th className="px-4 py-3">Usuario</th>
+                <th className="px-4 py-3">Correo</th>
+                <th className="px-4 py-3">Rol</th>
+                <th className="px-4 py-3">Estado</th>
+              </tr>
+            </thead>
+
+            <tbody className="divide-y divide-slate-100">
+              {usuarios.map((u) => (
+                <tr key={u.idUsuario} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-medium">
+                    {u.nombreCompleto}
+                  </td>
+                  <td className="px-4 py-3">{u.usuario}</td>
+                  <td className="px-4 py-3">{u.correo || '—'}</td>
+                  <td className="px-4 py-3">{u.rol}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        u.estado === 'ACTIVO'
+                          ? 'bg-emerald-100 text-emerald-800'
+                          : 'bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {u.estado}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {cargando && (
+            <p className="p-5 text-center text-slate-500">
+              Cargando colaboradores...
+            </p>
+          )}
+
+          {!cargando && !error && usuarios.length === 0 && (
+            <p className="p-5 text-center text-slate-500">
+              No se encontraron colaboradores.
+            </p>
+          )}
+        </div>
+
+        <div className="mt-4 flex flex-wrap justify-between gap-2 text-sm text-slate-500">
+          <span>Colaboradores encontrados: {usuarios.length}</span>
+          <span>Roles disponibles: {roles.filter(r => r.estado === 'ACTIVO').length}</span>
+        </div>
+      </div>
+    </div>
+  )
+}

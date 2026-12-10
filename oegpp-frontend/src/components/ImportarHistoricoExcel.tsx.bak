@@ -1,0 +1,213 @@
+
+import { useState, type ChangeEvent } from 'react'
+import { historicoExcelApi } from '../api/historicoExcel'
+
+export default function ImportarHistoricoExcel() {
+  const [archivo, setArchivo] = useState<File | null>(null)
+  const [filas, setFilas] = useState<string[]>([])
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState('')
+
+  function seleccionarArchivo(e: ChangeEvent<HTMLInputElement>) {
+    const seleccionado = e.target.files?.[0] ?? null
+
+    setArchivo(null)
+    setFilas([])
+    setError('')
+
+    if (!seleccionado) return
+
+    if (!seleccionado.name.toLowerCase().endsWith('.xlsx')) {
+      setError('Selecciona un archivo Excel válido (.xlsx).')
+      e.target.value = ''
+      return
+    }
+
+    setArchivo(seleccionado)
+  }
+
+  async function previsualizar() {
+    if (!archivo || cargando) return
+
+    setCargando(true)
+    setError('')
+    setFilas([])
+
+    try {
+      const resultado = await historicoExcelApi.previsualizar(archivo)
+      setFilas(resultado)
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'No se pudo leer el archivo Excel.',
+      )
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#111e23] shadow-xl shadow-black/10">
+
+      {/* Encabezado */}
+      <div className="flex flex-wrap items-center gap-4 border-b border-white/10 px-6 py-5">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            className="h-6 w-6 text-emerald-400"
+            aria-hidden="true"
+          >
+            <rect x="4" y="3" width="16" height="18" rx="2" />
+            <path d="M4 8h16M9 8v13M13 12l4 5m0-5-4 5" />
+          </svg>
+        </div>
+
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight text-slate-100">
+            Importación de historiales
+          </h2>
+          <p className="mt-1 text-sm text-slate-400">
+            Digitaliza registros académicos desde archivos Excel.
+          </p>
+        </div>
+
+        <span className="ml-auto rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          Vista previa
+        </span>
+      </div>
+
+      <div className="space-y-5 p-6">
+
+        {/* Selección del archivo */}
+        <div className="rounded-xl border border-dashed border-emerald-500/35 bg-[#0b171b] p-7 text-center transition-colors hover:border-emerald-400/60">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              className="h-7 w-7 text-emerald-400"
+              aria-hidden="true"
+            >
+              <path d="M12 16V4m0 0-4 4m4-4 4 4" />
+              <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </div>
+
+          <p className="font-medium text-slate-200">
+            Selecciona tu archivo Excel
+          </p>
+
+          <p className="mt-1 text-sm text-slate-500">
+            Formato compatible: .xlsx
+          </p>
+
+          <label
+            htmlFor="archivo-historico"
+            className="mt-5 inline-flex cursor-pointer items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-300 transition-colors hover:bg-emerald-500/20"
+          >
+            Examinar archivos
+          </label>
+
+          <input
+            id="archivo-historico"
+            type="file"
+            accept=".xlsx"
+            onChange={seleccionarArchivo}
+            className="sr-only"
+          />
+
+          {archivo && (
+            <div className="mx-auto mt-5 max-w-md rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-left">
+              <p className="text-xs text-slate-400">
+                Archivo seleccionado
+              </p>
+              <p className="mt-1 break-all text-sm font-medium text-slate-200">
+                {archivo.name}
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                {(archivo.size / 1024).toFixed(1)} KB
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Acción */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-slate-400">
+            El archivo se analizará sin modificar la base de datos.
+          </p>
+
+          <button
+            type="button"
+            onClick={previsualizar}
+            disabled={!archivo || cargando}
+            className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/20 transition-all hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {cargando ? 'Procesando archivo...' : 'Previsualizar Excel'}
+          </button>
+        </div>
+
+        {/* Errores */}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300"
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Resultados */}
+        {filas.length > 0 && (
+          <div className="overflow-hidden rounded-xl border border-white/10">
+            <div className="flex items-center justify-between bg-white/5 px-5 py-4">
+              <h3 className="font-semibold text-slate-100">
+                Resultados de lectura
+              </h3>
+              <span className="rounded-md bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300">
+                {filas.length} filas
+              </span>
+            </div>
+
+            <div className="max-h-80 overflow-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="sticky top-0 bg-[#192a30] text-slate-300">
+                  <tr>
+                    <th className="w-20 px-5 py-3">N.º</th>
+                    <th className="px-5 py-3">Contenido</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filas.map((fila, indice) => (
+                    <tr
+                      key={indice}
+                      className="border-t border-white/5 text-slate-300 hover:bg-white/5"
+                    >
+                      <td className="px-5 py-3 text-slate-500">
+                        {indice + 1}
+                      </td>
+                      <td className="px-5 py-3">{fila}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        <div className="border-t border-white/10 pt-4">
+          <p className="text-xs leading-relaxed text-slate-500">
+            Versión inicial: se lee la primera columna de la primera hoja.
+            La validación de participantes, certificados y diplomas se
+            incorporará en la siguiente etapa.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,0 +1,11 @@
+package pe.oegpp.oegpp_backend.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import pe.oegpp.oegpp_backend.entity.Modulo;
+
+import java.util.List;
+
+public interface ModuloRepository extends JpaRepository<Modulo, Long> {
+
+    List<Modulo> findByCursoIdCursoOrderByOrdenAsc(Long idCurso);
+}
